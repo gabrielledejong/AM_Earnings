@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: am-earnings-intelligence
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: MAX_LIVE_RUNS
+        value: "1"
+      - key: SEC_USER_AGENT
+        sync: false

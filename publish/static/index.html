@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset Management Earnings Intelligence</title>
+<meta name="description" content="Updates sourced Excel earnings models for listed alternative asset managers from their latest public filings.">
+<link rel="stylesheet" href="/static/app.css?v=6">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#" data-go="home">
+      <div class="brand-title">Asset Management Earnings Intelligence</div>
+      <div class="brand-sub">Earnings model updates from public filings</div>
+    </a>
+    <nav class="topnav">
+      <a href="#" data-go="home">Home</a>
+      <a href="#" data-go="about">How it works</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <!-- HOME -->
+  <section id="view-home" class="view">
+    <div class="hero">
+      <h1>Update earnings models for asset managers in about a minute</h1>
+      <p class="lead">Every quarter, analysts find each company's earnings release, pick out the key metrics, work out the
+        cumulative reporting period, type the figures into an existing Excel model and record where each number came from.
+        This tool does that automatically: it retrieves the newly published filings, extracts and checks the figures, adds
+        the new period to a four-year model, and produces a sourced Excel workbook.</p>
+      <div class="options">
+        <button class="opt opt-primary" id="btn-example">
+          <span class="opt-title">View completed example</span>
+          <span class="opt-text">A fully populated analysis of all six companies from their latest filings. Opens instantly.</span>
+          <span class="opt-meta" id="example-meta">Prepared from public filings</span>
+        </button>
+        <button class="opt" id="btn-live">
+          <span class="opt-title">Update financial models</span>
+          <span class="opt-text">Choose companies and a period. The tool retrieves the filings live and updates the models.</span>
+          <span class="opt-meta">Usually under a minute per company</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="pillars">
+      <div><h3>What it does</h3><p>Finds each company's earnings release and 10-Q / 10-K (or half-year report) on SEC EDGAR or the
+        company's website, extracts about 25 standard metrics, and appends the period to the existing model without touching history.</p></div>
+      <div><h3>Where AI contributes</h3><p>Claude wrote the earnings commentary, the peer commentary and the exception investigations, and
+        proposed figures the extraction rules could not find. Code checks every AI statement and figure against the filings before it is shown.</p></div>
+      <div><h3>How accuracy is protected</h3><p>Every figure links to its source page and label. Cumulative periods are derived only for
+        additive items. Missing figures stay blank with a reason, never zero, and unusual changes are flagged for review.</p></div>
+    </div>
+    <div class="coverage" id="coverage"></div>
+  </section>
+
+  <!-- UPDATE -->
+  <section id="view-update" class="view hidden">
+    <div class="panel" id="update-form">
+      <h2>Update financial models</h2>
+      <p class="muted">Choose the companies and period. The tool retrieves the documents from their original public sources and updates each model.</p>
+      <div class="form-row">
+        <div class="form-label">1. Companies <span class="pane-actions"><button class="link" id="sel-all">Select all</button> · <button class="link" id="sel-none">Clear</button></span></div>
+        <div class="co-grid" id="company-cards"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-label">2. Reporting period</div>
+        <select id="period-select"></select>
+        <p class="muted small" id="period-note"></p>
+      </div>
+      <div class="form-row form-go">
+        <button class="btn btn-primary btn-lg" id="run-btn">Retrieve documents and update models</button>
+        <span class="muted small" id="sel-count"></span>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="processing">
+      <div class="pane-head"><h2 id="proc-title">Updating models</h2><div class="muted" id="proc-elapsed"></div></div>
+      <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+      <p class="muted small">Progress is reported by the server as each step finishes.</p>
+      <div class="proc-grid" id="proc-grid"></div>
+      <div class="proc-all" id="proc-all"></div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="view-results" class="view hidden">
+    <div class="results-head">
+      <div>
+        <div class="badge" id="res-badge"></div>
+        <h2 id="res-title">Results</h2>
+        <div class="muted" id="res-sub"></div>
+      </div>
+      <div class="results-actions">
+        <button class="btn btn-primary btn-lg" id="dl-top">Download Excel workbook</button>
+        <button class="btn btn-ghost" id="new-run">New update</button>
+      </div>
+    </div>
+    <div class="msg hidden" id="dl-msg"></div>
+    <div class="banner hidden" id="res-banner"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="tabs" id="tabs">
+      <button data-tab="dash" class="active">Dashboard</button>
+      <button data-tab="models">Financial Models</button>
+      <button data-tab="peer">Peer Comparison</button>
+      <button data-tab="ai">AI Analysis</button>
+      <button data-tab="review">Review Items</button>
+      <button data-tab="sources">Sources</button>
+    </div>
+    <div class="tab-pane" id="tab-dash"></div>
+    <div class="tab-pane hidden" id="tab-models"></div>
+    <div class="tab-pane hidden" id="tab-peer"></div>
+    <div class="tab-pane hidden" id="tab-ai"></div>
+    <div class="tab-pane hidden" id="tab-review"></div>
+    <div class="tab-pane hidden" id="tab-sources"></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="view-about" class="view hidden">
+    <div class="about">
+      <h2>How it works</h2>
+      <h3>The original workflow</h3>
+      <p>In a previous role supporting investment banking teams, I built an AI agent in Hebbia to streamline recurring
+        financial model updates for 16 asset management companies. Analysts had been locating earnings releases, identifying
+        the relevant metrics, working out the reporting periods, populating existing Excel models and documenting sources by hand.
+        Guided prompts walked users through selecting companies, identifying the period and, optionally, uploading documents; the
+        agent could also retrieve the documents itself. It cut the time per company from about 30–40 minutes to 15–20 minutes,
+        including verification.</p>
+      <h3>This recreation</h3>
+      <p>This is an independent recreation and expansion of that workflow, built with Claude Code using only public information.
+        It is not the original tool, and it is not affiliated with or endorsed by any former employer or any company shown.</p>
+      <ol class="how">
+        <li><strong>Find the documents.</strong> For US and Canadian filers the tool reads the company's filing list on SEC EDGAR, finds the
+          earnings release (8-K / 6-K exhibit) and the 10-Q / 10-K for the period, and checks that each document names the company and the period.
+          For EQT AB it reads the reports page on eqtgroup.com. New quarters are found from the calendar and the filing list; nothing is hard-coded.</li>
+        <li><strong>Extract.</strong> Financial statement lines come from the SEC's structured XBRL data, matched on exact period dates. AUM and
+          fee-related earnings come from the release tables, using a mapping of each company's own metric names. Approximate wording such as
+          "over $1 trillion" is never used as a figure.</li>
+        <li><strong>Cumulative periods.</strong> Columns are Q1, H1 (six months), 9M (nine months) and FY. If a company reports only the
+          standalone quarter, the cumulative figure is the prior cumulative figure plus that quarter – for additive items only. Balances, AUM,
+          percentages, margins and per-share figures are never added up.</li>
+        <li><strong>Update the model.</strong> The new period is appended to the existing four-year model; history is preserved and an existing
+          period is refreshed in place rather than duplicated. Updated periods are kept, so next quarter's update starts from them.</li>
+        <li><strong>Check.</strong> Company identity, period, currency and units, cumulative versus quarterly figures, comparison with previously
+          reported values, unusual changes and duplicate periods. Anything unexplained is listed for review.</li>
+        <li><strong>Earnings released before the 10-Q.</strong> Release figures are populated immediately; statement items that only appear in
+          the 10-Q / 10-K are marked "awaiting filing". Running the same period again later fills them in.</li>
+      </ol>
+      <h3>Where AI is used</h3>
+      <table class="plain">
+        <thead><tr><th>Step</th><th>Method</th></tr></thead>
+        <tbody>
+          <tr><td>Finding documents, extraction, calculations, checks, workbook</td><td>Rule-based code. Results are reproducible and every figure carries its source.</td></tr>
+          <tr><td>Earnings commentary, peer commentary and exception investigations</td><td>Written by Claude (Opus 5.5) from the model figures and filing text for each company's latest period, prepared in advance.
+            Every statement must cite a model figure or a verbatim quote, and code re-checks every quote and number against the documents each time results are shown. Statements that fail are withheld.</td></tr>
+          <tr><td>Extraction assistance</td><td>For figures the rules could not locate, Claude proposed values with supporting quotes. A proposal is used only if code confirms the quote is in the filing, the number and label are in the quote, and the period and company match. Otherwise the cell stays blank.</td></tr>
+          <tr><td>Calculated observations</td><td>Peer comparisons and observations (highest, lowest, spreads) are calculated by code and labelled as such. They are not AI.</td></tr>
+        </tbody>
+      </table>
+      <p class="muted small">AI commentary is available for the periods it was prepared for. New periods are fully modelled, compared and checked; their AI commentary can be added in the same way.</p>
+      <h3>Limitations</h3>
+      <ul class="how">
+        <li>Company-defined measures (fee-related earnings, fee-paying AUM, dry powder) differ between companies. Differences are documented and these measures are never averaged.</li>
+        <li>Figures shown only in charts or images are not read; they are left blank with a reason.</li>
+        <li>Public information only. Not investment advice.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<div class="tooltip hidden" id="tooltip"></div>
+<footer class="foot"><div class="wrap">Independent demonstration built from public company disclosures (SEC EDGAR, company investor relations sites, ECB reference rates). Not investment advice.</div></footer>
+<script src="/static/app.js?v=6"></script>
+</body>
+</html>
